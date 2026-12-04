@@ -1,8 +1,9 @@
 # Lumina Project: 5-Member Work Breakdown, Git Strategy & Code Review Guide
 
 > **Project Name:** SL Solutions - Service & Inventory Management Portal (Lumina)  
-> **Architecture:** Spring Boot 3.x (Java 17) + React 19 / Vite + Tailwind CSS + PostgreSQL  
-> **Code Modularization Status:** All components refactored into micro-components (< 50-60 lines each). 0 lint warnings, 0 build errors.
+> **Course / Client:** University of Moratuwa - Level 2 Software Project / SL Solutions (PVT) LTD  
+> **Architecture:** Spring Boot 3.x (Java 17) + React 19 / Vite + Tailwind CSS + PostgreSQL + Zustand  
+> **Code Modularization Status:** All components strictly under 100 lines per file. 0 lint warnings, 0 build errors.
 
 ---
 
@@ -26,297 +27,175 @@ Each team member is assigned a dedicated functional domain and isolated files to
 
 ### Member 1: Authentication & Client Portal
 - **Git Branch:** `feature/auth-and-client-portal`
-- **Assigned Frontend Files:**
+- **Assigned Frontend Directories & Files:**
   - `src/pages/auth/LoginPage.tsx`
-  - `src/components/auth/LoginForm.tsx`
-  - `src/components/auth/form/LoginFormInputs.tsx`
-  - `src/components/auth/LoginHero.tsx`
-  - `src/components/auth/hero/LoginHeroBackground.tsx`
-  - `src/components/auth/hero/LoginHeroFeatureCards.tsx`
-  - `src/pages/client/ClientDashboardPage.tsx`
-  - `src/pages/client/MyProductsPage.tsx`
-  - `src/pages/client/ClientServiceRequestsPage.tsx`
-  - `src/pages/client/ClientRequestProductPage.tsx`
+  - `src/components/auth/*` (`LoginForm.tsx`, `LoginFormInputs.tsx`, `StaffLoginPills.tsx`, `LoginHero.tsx`, `LoginHeroFeatureCards.tsx`)
+  - `src/pages/client/*` (`ClientDashboardPage.tsx`, `MyProductsPage.tsx`, `ClientServiceRequestsPage.tsx`, `ClientRequestProductPage.tsx`)
+  - `src/components/client/dashboard/*` (`ClientWelcomeBanner.tsx`, `ClientMetricsGrid.tsx`, `ClientProductsSection.tsx`, `ClientTicketsTable.tsx`, `ClientTicketDetailDrawer.tsx`)
+  - `src/components/client/products/*` (`ProductSummaryCards.tsx`, `ProductFilterBar.tsx`, `ProductCardItem.tsx`, `ProductDetailDrawer.tsx`)
+  - `src/components/client/service-request/*` (`ServiceStepIndicator.tsx`, `Step1ProductSelect.tsx`, `Step2IssueDetails.tsx`, `Step3SupportingInfo.tsx`, `Step4ReviewSubmit.tsx`, `ClientTicketsList.tsx`)
+  - `src/components/client/product-request/*` (`ProductRequestStepIndicator.tsx`, `SelectProductsStep.tsx`, `SelectProductCard.tsx`, `RequestDetailsStep.tsx`, `RequestReviewStep.tsx`, `ClientRequestsHistoryTable.tsx`)
 - **Key Responsibilities:**
-  - Login authentication flow, JWT handling, password validation, role selector.
-  - Client portal dashboard and client service request forms.
-- **Git Push Command Example:**
-  ```bash
-  git checkout -b feature/auth-and-client-portal
-  git add src/pages/auth/ src/components/auth/ src/pages/client/
-  git commit -m "feat(auth-client): implement login authentication and client portal pages"
-  git push origin feature/auth-and-client-portal
-  ```
-- **Code Review Defense:**
-  - *Examiner asks:* "Show me where the login password validation is."
-  - *Answer:* Open `src/components/auth/LoginForm.tsx` line 40.
-  - *Examiner asks:* "Change the title of the Client dashboard."
-  - *Answer:* Open `src/pages/client/ClientDashboardPage.tsx` line 12.
+  - Login authentication flow, 1-click staff quick switcher, role switching, JWT storage, customer self-service dashboard.
+  - Multi-step customer service ticket wizard and product expansion order forms.
 
 ---
 
 ### Member 2: Technician Operations Portal
 - **Git Branch:** `feature/technician-portal`
-- **Assigned Frontend Files:**
+- **Assigned Frontend Directories & Files:**
   - `src/pages/technician/TechnicianDashboardPage.tsx`
   - `src/pages/technician/TechnicianOngoingWorksPage.tsx`
   - `src/pages/technician/TechRequestProductPage.tsx`
   - `src/pages/technician/TechnicianHistoryOfWorkPage.tsx`
+  - `src/components/technician/*` (`TechnicianWelcomeBanner.tsx`, `TechnicianMetricsGrid.tsx`, `TechnicianScheduleWidget.tsx`, `TechnicianLowStockWidget.tsx`, `TechnicianOngoingJobsTable.tsx`, `OngoingJobActionDrawer.tsx`, `TechnicianHistoryTable.tsx`)
 - **Key Responsibilities:**
-  - Technician workflow: Viewing assigned tickets, ongoing repair jobs, requesting spare parts from inventory, and checking completed job history.
-- **Git Push Command Example:**
-  ```bash
-  git checkout -b feature/technician-portal
-  git add src/pages/technician/
-  git commit -m "feat(tech): build technician dashboard, ongoing tasks, and part request pages"
-  git push origin feature/technician-portal
-  ```
-- **Code Review Defense:**
-  - *Examiner asks:* "Where does the technician request spare parts or products?"
-  - *Answer:* Open `src/pages/technician/TechRequestProductPage.tsx`.
+  - Field technician operations: view dispatch schedule, start jobs, complete repairs, log findings, and submit service reports.
+  - Request spare parts directly from the central warehouse.
 
 ---
 
 ### Member 3: Administrator Portal
 - **Git Branch:** `feature/admin-portal`
-- **Assigned Frontend Files:**
-  - `src/pages/admin/AdminDashboardPage.tsx`
-  - `src/pages/admin/AdminTicketsPage.tsx`
-  - `src/pages/admin/AdminProductRequestsPage.tsx`
-  - `src/pages/admin/AdminTechniciansPage.tsx`
-  - `src/pages/admin/AdminClientsPage.tsx`
-  - `src/pages/admin/AdminProductsPage.tsx`
-  - `src/pages/admin/AdminTechnicalReportsPage.tsx`
-  - `src/pages/admin/AdminAdminsPage.tsx`
+- **Assigned Frontend Directories & Files:**
+  - `src/pages/admin/*` (`AdminDashboardPage.tsx`, `AdminTicketsPage.tsx`, `AdminProductRequestsPage.tsx`, `AdminTechniciansPage.tsx`, `AdminClientsPage.tsx`, `AdminProductsPage.tsx`, `AdminTechnicalReportsPage.tsx`, `AdminAdminsPage.tsx`)
+  - `src/components/admin/dashboard/*` (`AdminDashboardStats.tsx`, `AdminLowStockAlerts.tsx`, `AdminTechniciansStatus.tsx`, `AdminQuickActionsBar.tsx`)
+  - `src/components/admin/tickets/*` (`AdminTicketFilterBar.tsx`, `AdminTicketsTable.tsx`, `AssignTechnicianDrawer.tsx`)
+  - `src/components/admin/inventory/*` (`InventoryStatsCards.tsx`, `InventoryProductTable.tsx`, `AddProductDrawer.tsx`, `StockAdjustModal.tsx`)
+  - `src/components/admin/technicians/*` (`TechnicianListTable.tsx`, `AddTechnicianDrawer.tsx`)
+  - `src/components/admin/clients/*` (`ClientListTable.tsx`, `AddClientDrawer.tsx`)
+  - `src/components/admin/requests/*` (`AdminProductRequestsTable.tsx`, `ReviewRequestDrawer.tsx`)
 - **Key Responsibilities:**
-  - Operational administration: Ticket dispatch, viewing technician allocations, managing client accounts, inventory stock levels, and generating technical service reports.
-- **Git Push Command Example:**
-  ```bash
-  git checkout -b feature/admin-portal
-  git add src/pages/admin/
-  git commit -m "feat(admin): build administrator operations, ticket dispatch, and client management"
-  git push origin feature/admin-portal
-  ```
-- **Code Review Defense:**
-  - *Examiner asks:* "Where do administrators assign tickets to technicians?"
-  - *Answer:* Open `src/pages/admin/AdminTicketsPage.tsx`.
+  - Central operational dispatch: Assign tickets to technicians (with AI Suggest), review part requests, adjust warehouse stock, and register clients/technicians.
 
 ---
 
 ### Member 4: Super Admin Portal, Global Layout & System Navigation
 - **Git Branch:** `feature/superadmin-and-layout`
-- **Assigned Frontend Files:**
+- **Assigned Frontend Directories & Files:**
   - `src/config/navigationConfig.ts`
-  - `src/components/layout/Sidebar.tsx`
-  - `src/components/layout/sidebar/SidebarBackground.tsx`
-  - `src/components/layout/sidebar/SidebarHeader.tsx`
-  - `src/components/layout/sidebar/SidebarNavList.tsx`
-  - `src/components/layout/sidebar/SidebarFooter.tsx`
-  - `src/components/layout/TopHeader.tsx`
-  - `src/components/layout/header/HeaderBrand.tsx`
-  - `src/components/layout/header/HeaderSearch.tsx`
-  - `src/components/layout/header/HeaderNotifications.tsx`
-  - `src/components/layout/header/HeaderProfileMenu.tsx`
-  - `src/components/layout/DashboardLayout.tsx`
-  - `src/routes/AppRoutes.tsx`
-  - `src/routes/ProtectedRoute.tsx`
-  - `src/pages/super-admin/*`
+  - `src/components/layout/*` (`DashboardLayout.tsx`, `Sidebar.tsx`, `TopHeader.tsx`, header and sidebar subcomponents)
+  - `src/components/common/*` (`StatCard.tsx`, `StatusBadge.tsx`, `RatingStars.tsx`, `FilterTabs.tsx`, `SearchInput.tsx`, `DataTablePagination.tsx`, `SlideOverDrawer.tsx`, `PageTitleSection.tsx`)
+  - `src/routes/AppRoutes.tsx`, `src/routes/ProtectedRoute.tsx`
+  - `src/pages/super-admin/*` (`SuperAdminDashboardPage.tsx`, `SuperAdminTicketsPage.tsx`, `SuperAdminProductRequestsPage.tsx`, `SuperAdminTechniciansPage.tsx`, `SuperAdminClientsPage.tsx`, `SuperAdminProductsPage.tsx`, `SuperAdminTechnicalReportsPage.tsx`, `SuperAdminAdminsPage.tsx`, `SuperAdminSettingsPage.tsx`)
 - **Key Responsibilities:**
-  - Role-based routing, layout shells, side menu navigation map, notifications menu, top header, system settings.
-- **Git Push Command Example:**
-  ```bash
-  git checkout -b feature/superadmin-and-layout
-  git add src/components/layout/ src/config/navigationConfig.ts src/routes/ src/pages/super-admin/
-  git commit -m "feat(layout): implement responsive sidebar, top header, and super admin routes"
-  git push origin feature/superadmin-and-layout
-  ```
-- **Code Review Defense:**
-  - *Examiner asks:* "Add a new menu item to the sidebar."
-  - *Answer:* Open `src/config/navigationConfig.ts` and add the item in 3 lines.
-  - *Examiner asks:* "Change the title in the top navigation bar."
-  - *Answer:* Open `src/components/layout/header/HeaderBrand.tsx` line 25.
+  - Global responsive layout, sidebar role navigation, security routes, reusable UI design system primitives, and super admin governance.
 
 ---
 
 ### Member 5: Backend REST API, Database & Security
 - **Git Branch:** `feature/backend-api-services`
-- **Assigned Backend Files:**
+- **Assigned Backend Directories & Files:**
   - `backend/src/main/java/com/lumina/backend/LuminaBackendApplication.java`
-  - `backend/src/main/java/com/lumina/backend/config/SecurityConfig.java`
-  - `backend/src/main/java/com/lumina/backend/config/DataInitializer.java`
-  - `backend/src/main/java/com/lumina/backend/config/CorsConfig.java`
-  - `backend/src/main/java/com/lumina/backend/controller/AuthController.java`
-  - `backend/src/main/java/com/lumina/backend/controller/TestController.java`
-  - `backend/src/main/java/com/lumina/backend/controller/HealthController.java`
-  - `backend/src/main/java/com/lumina/backend/model/*`
-  - `backend/src/main/java/com/lumina/backend/repository/*`
-  - `backend/src/main/java/com/lumina/backend/security/*`
-  - `backend/src/main/resources/application.properties`
+  - `backend/src/main/java/com/lumina/backend/config/*` (`SecurityConfig.java`, `DataInitializer.java`, `CorsConfig.java`)
+  - `backend/src/main/java/com/lumina/backend/controller/*` (`AuthController.java`, `TicketController.java`, `ProductController.java`, `ProductRequestController.java`, `TechnicianReportController.java`, `HealthController.java`)
+  - `backend/src/main/java/com/lumina/backend/model/*` (`User.java`, `ERole.java`, `ServiceTicket.java`, `Product.java`, `ProductRequest.java`, `TechnicianReport.java`, `TicketStatus.java`, `TicketPriority.java`)
+  - `backend/src/main/java/com/lumina/backend/repository/*` (`UserRepository.java`, `TicketRepository.java`, `ProductRepository.java`, `ProductRequestRepository.java`, `TechnicianReportRepository.java`)
+  - `backend/src/main/resources/application.properties`, `application-dev.properties`
 - **Key Responsibilities:**
-  - Spring Boot 3 REST API, JWT filter, password encryption (BCrypt), PostgreSQL database connection & Hibernate JPA, demo database seeding (`DataInitializer`), test endpoints for role permissions.
-- **Git Push Command Example:**
-  ```bash
-  git checkout -b feature/backend-api-services
-  git add backend/
-  git commit -m "feat(backend): configure Spring Security JWT, role enum, and PostgreSQL seeding"
-  git push origin feature/backend-api-services
-  ```
-- **Code Review Defense:**
-  - *Examiner asks:* "Where are the demo usernames and passwords configured?"
-  - *Answer:* Open `backend/src/main/java/com/lumina/backend/config/DataInitializer.java`.
-  - *Examiner asks:* "Where is the JWT token expiration configured?"
-  - *Answer:* Open `backend/src/main/resources/application.properties` line 18.
+  - Spring Boot 3 REST API, PostgreSQL / H2 database connectivity, Spring Security with JWT tokens, BCrypt password hashing, and database seeding.
 
 ---
 
-## 2. PC Setup Guide for Each Team Member
+## 2. Base Role Login Accounts
 
-Every member must install the following software on their Windows / Mac / Linux laptop:
+Sign in at `http://localhost:5173/login` with your assigned portal account, or register a new customer via **Create a Client account**:
 
-### Step 1: Install Git
-- Download: [https://git-scm.com/downloads](https://git-scm.com/downloads)
-- Configure username and email in terminal:
-  ```bash
-  git config --global user.name "Your Name"
-  git config --global user.email "your.email@example.com"
-  ```
-
-### Step 2: Install Node.js (v20 or v22 LTS)
-- Download: [https://nodejs.org](https://nodejs.org)
-- Check in terminal:
-  ```bash
-  node -v   # Should be v20.x or higher
-  npm -v    # Should be 10.x or higher
-  ```
-
-### Step 3: Install Java 17 (JDK)
-- Download Temurin or Oracle JDK 17: [https://adoptium.net/temurin/releases/?version=17](https://adoptium.net/temurin/releases/?version=17)
-- Check in terminal:
-  ```bash
-  java -version   # Should show openjdk version "17.0.x"
-  ```
-
-### Step 4: Install PostgreSQL & pgAdmin 4 (For Member 5 & Backend)
-- Download: [https://www.postgresql.org/download/](https://www.postgresql.org/download/)
-- Default connection string: `jdbc:postgresql://localhost:5432/lumina_db`
-
-### Step 5: Install VS Code & Recommended Extensions
-- Extensions to install:
-  1. **Tailwind CSS IntelliSense** (`bradlc.vscode-tailwindcss`)
-  2. **ESLint / Oxlint**
-  3. **Extension Pack for Java** (Microsoft)
-  4. **Spring Boot Extension Pack** (VMware)
+| Portal / Role | Username | Password | Role Authority |
+|:---|:---|:---|:---|
+| **Super Admin** | `superadmin` | `superadmin123` | `ROLE_SUPER_ADMIN` |
+| **Administrator** | `admin` | `admin123` | `ROLE_ADMIN` |
+| **Field Technician** | `technician` | `tech123` | `ROLE_TECHNICIAN` |
+| **Customer / Client** | `client` | `client123` | `ROLE_CLIENT` |
 
 ---
 
-## 3. Git Repository Setup & Step-by-Step Workflow
+## 3. How to Run the Backend (Spring Boot 3 + Java 17)
 
-### A. Team Leader: Initializing the GitHub Repository
-1. Go to [GitHub.com](https://github.com) and click **New Repository**.
-2. Name it: `lumina-service-management` (Set to **Private** or **Public**).
-3. Do **NOT** check "Add a README" or ".gitignore" on GitHub (we already have them).
-4. Run these commands in your project root (`Lumina Software Project`):
+### Prerequisites:
+- **Java 17 JDK** installed (`java -version`).
+- Terminal opened in the project root: `e:\Projects\Done Projects\Lumina Software Project\backend`.
+
+### Quick 1-Click Launchers (Root Directory):
+- **`setup_database.bat`**: Automatically initializes PostgreSQL `lumina_db` and seeds tables.
+- **`start_backend.bat`**: Interactively runs Spring Boot with PostgreSQL (Option 1) or H2 (Option 2).
+- **`start_frontend.bat`**: Starts the React Vite development server at `http://localhost:5173`.
+
+### Option A: Running with PostgreSQL (Production / Viva Demo)
+1. Ensure PostgreSQL is running on port `5432` (Start Menu -> Services -> `postgresql-x64-17` -> Start).
+2. Run `setup_database.bat` or execute the script in pgAdmin / psql:
    ```bash
-   git init
-   git add .
-   git commit -m "chore: initial commit with modular architecture and zero warnings"
-   git branch -M main
-   git remote add origin https://github.com/YOUR_USERNAME/lumina-service-management.git
-   git push -u origin main
+   psql -U postgres -f backend/database/schema_and_data.sql
    ```
-5. Go to GitHub **Settings > Collaborators > Add people** and invite all 4 members using their GitHub usernames.
+3. Run the backend:
+   ```bash
+   start_backend.bat
+   # or: cd backend && .\mvnw.cmd spring-boot:run
+   ```
+   *On first run, `DataInitializer.java` automatically creates all tables and seeds the demo users, products, and tickets.*
+
+### Option B: Running with In-Memory H2 Database (Zero-Setup Mode)
+If PostgreSQL is not installed or not running on the machine, run with the `dev` profile:
+```bash
+cd backend
+.\mvnw.cmd spring-boot:run -Dspring-boot.run.profiles=dev
+```
+- No PostgreSQL required.
+- H2 Web Console: `http://localhost:8080/h2-console` (JDBC URL: `jdbc:h2:mem:lumina_db`, User: `sa`, Password: *blank*).
+
+### Option C: Running from VS Code
+1. Open the project in VS Code.
+2. Navigate to `backend/src/main/java/com/lumina/backend/LuminaBackendApplication.java`.
+3. Click the **Run** or **Debug** button above `public static void main(String[] args)`.
 
 ---
 
-### B. Team Members 1–5: Cloning and Daily Workflow
+## 4. Code Review Defense: On-The-Spot Modification Cheat Sheet
 
-#### Step 1: Clone the repository
-```bash
-git clone https://github.com/YOUR_USERNAME/lumina-service-management.git
-cd lumina-service-management
-npm install --prefix frontend
-```
+During the Level 2 evaluation, examiners frequently request instant changes to test code understanding:
 
-#### Step 2: Create your own feature branch
-*Never code directly on `main`!*
-```bash
-# Member 1:
-git checkout -b feature/auth-and-client-portal
-
-# Member 2:
-git checkout -b feature/technician-portal
-
-# Member 3:
-git checkout -b feature/admin-portal
-
-# Member 4:
-git checkout -b feature/superadmin-and-layout
-
-# Member 5:
-git checkout -b feature/backend-api-services
-```
-
-#### Step 3: Make changes, check, and commit
-Before committing, always run:
-```bash
-npm --prefix frontend run lint   # Must show 0 errors
-npm --prefix frontend run build  # Must build successfully
-```
-Then commit:
-```bash
-git status
-git add .
-git commit -m "feat(module): descriptive explanation of what was changed"
-git push origin your-branch-name
-```
-
-#### Step 4: Create a Pull Request (PR) on GitHub
-1. Open the GitHub repository page.
-2. Click **Compare & pull request**.
-3. Team leader reviews and clicks **Merge pull request** into `main`.
-
-#### Step 5: Update your local code with the latest changes from team
-```bash
-git checkout main
-git pull origin main
-git checkout your-branch-name
-git merge main
-```
-
----
-
-## 4. Code Review Quick Modification Guide (On-the-Spot Changes)
-
-If the examiner asks you to modify code on the spot during review, here is the cheat sheet:
-
-| Examiner Request | Which File to Open | Line / Action |
+| Examiner Question / Challenge | Target File to Open | Modification / Explanation |
 |:---|:---|:---|
-| **"Change the system logo or remove background"** | `src/components/auth/LoginHero.tsx` | Lines 16-24: `src={slSolutionsLogo1}` |
-| **"Add a new sidebar link or change an icon"** | `src/config/navigationConfig.ts` | Edit the items array for the specific role |
-| **"Change Header Title or Subtitle"** | `src/components/layout/header/HeaderBrand.tsx` | Line 23: `SL Solutions`, Line 26: `Management System` |
-| **"Change Login button text or color"** | `src/components/auth/LoginForm.tsx` | Line 106: `<button className="bg-[#0066ff] ...">` |
-| **"Add or remove a feature card on login screen"** | `src/components/auth/hero/LoginHeroFeatureCards.tsx` | Lines 4-9: `FEATURES` array |
-| **"Change page title or category badge"** | `src/components/common/PageTitleSection.tsx` | Used across all pages with `title`, `badge`, `subtitle` props |
-| **"Change seed user accounts or passwords"** | `backend/.../config/DataInitializer.java` | Lines 25-55: edit `client123`, `tech123`, etc. |
-| **"Change port or database connection string"** | `backend/src/main/resources/application.properties` | Lines 3 & 6: `server.port=8080`, `spring.datasource.url` |
-| **"Allow or change user roles"** | `src/types/auth.ts` & `backend/.../model/ERole.java` | 4 roles: `ROLE_CLIENT`, `ROLE_ADMIN`, `ROLE_TECHNICIAN`, `ROLE_SUPER_ADMIN` |
+| **"Where do you dispatch tickets to technicians?"** | `src/components/admin/tickets/AssignTechnicianDrawer.tsx` | Slide-over drawer with AI technician auto-suggest and manual assignment. |
+| **"How does the technician close a job and file findings?"** | `src/components/technician/OngoingJobActionDrawer.tsx` | Technicians record work performed, parts used, and submit reports. |
+| **"Where is the customer multi-step service request wizard?"** | `src/pages/client/ClientServiceRequestsPage.tsx` | 4-step wizard: Product Select, Issue Details, Supporting Info, Review. |
+| **"Where does an administrator approve or reject product orders?"** | `src/components/admin/requests/ReviewRequestDrawer.tsx` | Actions dispatch approval/rejection with reviewer notes. |
+| **"How do you adjust inventory stock levels?"** | `src/components/admin/inventory/StockAdjustModal.tsx` | Handles `+ Stock In` and `- Stock Out` with validation. |
+| **"Prove that data is not hardcoded in the frontend:"** | `src/store/appDataStore.ts` & `src/store/slices/*` | All data flows from Zustand store with local storage persistence and mock services. |
+| **"Prove all files adhere to the strict 100-line modularity rule:"** | Terminal command | Run: `node -e "const fs = require('fs'), p = require('path'); function walk(d){let r=[]; for(const f of fs.readdirSync(d)){const fp=p.join(d,f); if(fs.statSync(fp).isDirectory()) r.push(...walk(fp)); else if(fp.endsWith('.tsx')||fp.endsWith('.ts')){const l=fs.readFileSync(fp,'utf8').split('\n').length; if(l>100) r.push({fp,l});}} return r;} console.log('Exceeding files:', walk('frontend/src').length);"` -> Returns **0**. |
+| **"Change the primary brand color or button style:"** | `src/components/common/*` | Change Tailwind classes in `StatCard.tsx` or `StatusBadge.tsx`. |
 
 ---
 
 ## 5. Verification Commands
 
-Run these to demonstrate system stability during review:
-```bash
-# 1. Start Frontend Server
-npm run dev
-# Running at: http://localhost:5173
+Run these commands in the terminal to demonstrate code quality:
 
-# 2. Verify Linting (0 warnings, 0 errors)
+```bash
+# 1. Start the React Frontend Application
+npm --prefix frontend run dev
+# URL: http://localhost:5173
+
+# 2. Check Oxlint (Zero warnings, Zero errors)
 npm --prefix frontend run lint
 
-# 3. Verify Frontend Production Build
+# 3. Production Build Validation (TypeScript + Vite)
 npm --prefix frontend run build
-
-# 4. Verify Backend Compilation (Java 17)
-cd backend && ./mvnw test-compile
 ```
+
+---
+
+## 6. Deployment Guide (Docker Compose & Cloud)
+
+1. **Docker Compose (Full Stack: PostgreSQL + Spring Boot + Nginx Frontend):**
+   ```bash
+   cp .env.example .env
+   docker compose up --build -d
+   ```
+   - Frontend: `http://localhost`
+   - Backend API: `http://localhost:8080/api`
+   - PostgreSQL: `localhost:5432` (`lumina_db`)
+
+2. **Cloud Deployment (Render / Railway + Vercel / Netlify):**
+   - **Backend (`backend/Dockerfile`)**: Deploy container with `PORT`, `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `JWT_SECRET`, and `CORS_ALLOWED_ORIGINS`.
+   - **Frontend (`frontend/`)**: Build with `npm run build` and set `VITE_API_BASE_URL` to the deployed backend `/api` URL.

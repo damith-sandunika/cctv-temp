@@ -17,43 +17,31 @@ export const useAuthStore = create<AuthState>((set, get) => {
   const savedUser = localStorage.getItem('lumina_user');
 
   return {
-    token: savedToken || null,
-    user: savedUser ? JSON.parse(savedUser) : null,
-    isAuthenticated: !!savedToken,
+    token: savedToken && !savedToken.startsWith('demo-jwt-') ? savedToken : null,
+    user: savedToken && !savedToken.startsWith('demo-jwt-') && savedUser ? JSON.parse(savedUser) : null,
+    isAuthenticated: Boolean(savedToken && !savedToken.startsWith('demo-jwt-')),
 
     setAuth: (response: AuthResponse) => {
       const user: User = {
-        id: response.id,
+        id: String(response.id),
         username: response.username,
         email: response.email,
         fullName: response.fullName,
         roles: response.roles,
       };
-
       localStorage.setItem('lumina_token', response.token);
       localStorage.setItem('lumina_user', JSON.stringify(user));
-
-      set({
-        token: response.token,
-        user,
-        isAuthenticated: true,
-      });
+      set({ token: response.token, user, isAuthenticated: true });
     },
 
     logout: () => {
       localStorage.removeItem('lumina_token');
       localStorage.removeItem('lumina_user');
-      set({
-        token: null,
-        user: null,
-        isAuthenticated: false,
-      });
+      localStorage.removeItem('lumina-portal-data-storage');
+      set({ token: null, user: null, isAuthenticated: false });
     },
 
-    hasRole: (role: UserRole) => {
-      const { user } = get();
-      return !!user?.roles?.includes(role);
-    },
+    hasRole: (role: UserRole) => !!get().user?.roles?.includes(role),
 
     getPrimaryRole: () => {
       const { user } = get();

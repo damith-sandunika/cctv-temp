@@ -1,23 +1,45 @@
-import React from 'react';
-import { ModulePlaceholderShell } from '../../components/common/ModulePlaceholderShell';
+import React, { useState } from 'react';
+import { toast } from 'sonner';
+import { useAppDataStore } from '../../store/appDataStore';
+import type { ProductRequest } from '../../types/productRequest';
+import { PageTitleSection } from '../../components/common/PageTitleSection';
+import { SearchInput } from '../../components/common/SearchInput';
+import { ConfirmDeleteModal } from '../../components/common/ConfirmDeleteModal';
+import { ViewRequestModal } from '../../components/common/ViewRequestModal';
+import { AdminProductRequestsTable } from '../../components/admin/requests/AdminProductRequestsTable';
+import { ReviewRequestModal } from '../../components/admin/requests/ReviewRequestModal';
 
 export const AdminProductRequestsPage: React.FC = () => {
+  const { productRequests, updateProductRequest, deleteProductRequest } = useAppDataStore();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [viewTarget, setViewTarget] = useState<ProductRequest | null>(null);
+  const [editTarget, setEditTarget] = useState<ProductRequest | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<ProductRequest | null>(null);
+
+  const filtered = productRequests.filter(
+    (r) =>
+      r.requestNumber.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      r.requesterName.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+
   return (
-    <ModulePlaceholderShell
-      pageTitle="Product Request"
-      pageSubtitle="Review client equipment orders, approve stock allocations, and manage invoices"
-      moduleCode="ADM-REQ-02"
-      breadcrumb="Administration / Requisitions"
-      overviewCards={[
-        { label: 'Pending Approvals', value: '07 Requests', change: 'Needs Review' },
-        { label: 'Warehouse Dispatches', value: '11 Orders', change: 'In Transit' },
-        { label: 'Total Value', value: 'LKR 485,000', change: 'This Month' },
-      ]}
-      deliverables={[
-        'Client requisition approval interface with inventory availability check',
-        'Invoice generation and technician pick-up order authorization',
-        'Direct synchronization with warehouse stock balance levels',
-      ]}
-    />
+    <div className="w-full space-y-6">
+      <PageTitleSection
+        pageTitle="Product & Replacement Requests"
+        pageSubtitle="Inspect, approve, edit, or manage hardware requests submitted by clients and technicians"
+      />
+      <div className="w-full sm:w-80">
+        <SearchInput value={searchQuery} onChange={setSearchQuery} placeholder="Search requests..." />
+      </div>
+      <AdminProductRequestsTable requests={filtered} onView={setViewTarget} onEdit={setEditTarget} onDelete={setDeleteTarget} />
+      <ViewRequestModal request={viewTarget} onClose={() => setViewTarget(null)} onEdit={setEditTarget} />
+      <ReviewRequestModal request={editTarget} onClose={() => setEditTarget(null)} onSave={updateProductRequest} />
+      <ConfirmDeleteModal
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        itemName={deleteTarget ? `${deleteTarget.requestNumber} (${deleteTarget.requesterName})` : ''}
+        onConfirm={() => { if (deleteTarget) { deleteProductRequest(deleteTarget.id); toast.success(`Deleted ${deleteTarget.requestNumber}`); } }}
+      />
+    </div>
   );
 };

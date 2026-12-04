@@ -8,7 +8,7 @@ interface ProtectedRouteProps {
 }
 
 export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) => {
-  const { isAuthenticated, user } = useAuthStore();
+  const { isAuthenticated, user, getDefaultDashboardPath } = useAuthStore();
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -17,8 +17,7 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ allowedRoles }) 
   if (allowedRoles && allowedRoles.length > 0) {
     const hasRequiredRole = user?.roles?.some((r) => allowedRoles.includes(r));
     if (!hasRequiredRole) {
-      // Redirect to their default dashboard if unauthorized for this specific role route
-      return <Navigate to="/login" replace />;
+      return <Navigate to={getDefaultDashboardPath()} replace />;
     }
   }
 

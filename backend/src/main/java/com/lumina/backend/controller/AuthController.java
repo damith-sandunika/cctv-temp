@@ -4,8 +4,10 @@ import com.lumina.backend.dto.request.LoginRequest;
 import com.lumina.backend.dto.request.SignupRequest;
 import com.lumina.backend.dto.response.JwtResponse;
 import com.lumina.backend.dto.response.MessageResponse;
+import com.lumina.backend.model.ClientProfile;
 import com.lumina.backend.model.ERole;
 import com.lumina.backend.model.User;
+import com.lumina.backend.repository.ClientRepository;
 import com.lumina.backend.repository.UserRepository;
 import com.lumina.backend.security.jwt.JwtUtils;
 import com.lumina.backend.security.services.UserDetailsImpl;
@@ -20,8 +22,9 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashSet;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -33,6 +36,7 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final UserRepository userRepository;
+    private final ClientRepository clientRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtils jwtUtils;
 
@@ -61,47 +65,60 @@ public class AuthController {
     }
 
     @PostMapping("/signup")
-    public ResponseEntity<?> registerUser(@Valid @RequestBody SignupRequest signUpRequest) {
+    public ResponseEntity<?> registerClient(@Valid @RequestBody SignupRequest signUpRequest) {
         if (userRepository.existsByUsername(signUpRequest.getUsername())) {
-            return ResponseEntity.badRequest()
-                    .body(new MessageResponse("Error: Username is already taken!", false));
+            return ResponseEntity.badRequest().body(new MessageResponse("Error: Username is already taken!", false));
         }
-
         if (userRepository.existsByEmail(signUpRequest.getEmail())) {
-            return ResponseEntity.badRequest()
-                    .body(new MessageResponse("Error: Email is already in use!", false));
+            return ResponseEntity.badRequest().body(new MessageResponse("Error: Email is already in use!", false));
         }
 
-        Set<String> strRoles = signUpRequest.getRoles();
-        Set<String> roles = new HashSet<>();
+        String displayName = (signUpRequest.getFullName() != null && !signUpRequest.getFullName().isBlank())
+                ? signUpRequest.getFullName().trim()
+                : signUpRequest.getUsername().trim();
 
-        if (strRoles == null || strRoles.isEmpty()) {
-            roles.add(ERole.ROLE_CLIENT.name());
-        } else {
-            strRoles.forEach(role -> {
-                if ("superadmin".equalsIgnoreCase(role) || "super_admin".equalsIgnoreCase(role)) {
-                    roles.add(ERole.ROLE_SUPER_ADMIN.name());
-                } else if ("admin".equalsIgnoreCase(role) || "administrator".equalsIgnoreCase(role)) {
-                    roles.add(ERole.ROLE_ADMIN.name());
-                } else if ("technician".equalsIgnoreCase(role) || "tech".equalsIgnoreCase(role)) {
-                    roles.add(ERole.ROLE_TECHNICIAN.name());
-                } else {
-                    roles.add(ERole.ROLE_CLIENT.name());
-                }
-            });
-        }
-
+        // Public self-registration is strictly restricted to ROLE_CLIENT
         User user = User.builder()
-                .username(signUpRequest.getUsername())
-                .email(signUpRequest.getEmail())
-                .fullName(signUpRequest.getFullName() != null ? signUpRequest.getFullName() : signUpRequest.getUsername())
+                .username(signUpRequest.getUsername().trim())
+                .email(signUpRequest.getEmail().trim())
+                .fullName(displayName)
                 .password(passwordEncoder.encode(signUpRequest.getPassword()))
-                .roles(roles)
+                .roles(Set.of(ERole.ROLE_CLIENT.name()))
                 .enabled(true)
                 .build();
+        User savedUser = userRepository.save(user);
 
+        clientRepository.save(ClientProfile.builder()
+                .userId(String.valueOf(savedUser.getId()))
+                .clientCode("CLI-" + (100 + (long) (Math.random() * 900)))
+                .fullName(displayName)
+                .clientType("INDIVIDUAL")
+                .email(signUpRequest.getEmail().trim())
+                .status("ACTIVE")
+                .registeredDate(LocalDate.now())
+                .build());
+
+        return ResponseEntity.ok(new MessageResponse("Client account registered successfully!", true));
+    }
+
+    @PutMapping("/change-password")
+    public ResponseEntity<?> changePassword(@RequestBody(required = false) Map<String, String> payload) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof UserDetailsImpl details)) {
+            return ResponseEntity.status(401).body(new MessageResponse("Authentication required", false));
+        }
+        Map<String, String> body = payload != null ? payload : Map.of();
+        String currentPassword = body.getOrDefault("currentPassword", "");
+        String newPassword = body.getOrDefault("newPassword", "");
+        if (newPassword.length() < 6) {
+            return ResponseEntity.badRequest().body(new MessageResponse("New password must be at least 6 characters", false));
+        }
+        User user = userRepository.findById(Long.parseLong(details.getId())).orElse(null);
+        if (user == null || !passwordEncoder.matches(currentPassword, user.getPassword())) {
+            return ResponseEntity.badRequest().body(new MessageResponse("Current password is incorrect", false));
+        }
+        user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
-
-        return ResponseEntity.ok(new MessageResponse("User registered successfully!", true));
+        return ResponseEntity.ok(new MessageResponse("Password updated successfully", true));
     }
 }

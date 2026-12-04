@@ -43,7 +43,6 @@ export const ROLE_NAVIGATION_MAP: Record<UserRole, RoleConfig> = {
       { id: 'clients', title: 'Clients', path: '/admin/clients', icon: Users },
       { id: 'products', title: 'Products', path: '/admin/products', icon: Boxes },
       { id: 'technical-reports', title: 'Technical Reports', path: '/admin/technical-reports', icon: FileBarChart },
-      { id: 'admins', title: 'Admins', path: '/admin/admins', icon: UserCog },
     ],
   },
   ROLE_TECHNICIAN: {

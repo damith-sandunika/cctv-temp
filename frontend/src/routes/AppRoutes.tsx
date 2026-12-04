@@ -5,13 +5,11 @@ import { DashboardLayout } from '../components/layout/DashboardLayout';
 import { ProtectedRoute } from './ProtectedRoute';
 import { useAuthStore } from '../store/authStore';
 
-// Client Pages
 import { ClientDashboardPage } from '../pages/client/ClientDashboardPage';
 import { MyProductsPage } from '../pages/client/MyProductsPage';
 import { ClientServiceRequestsPage } from '../pages/client/ClientServiceRequestsPage';
 import { ClientRequestProductPage } from '../pages/client/ClientRequestProductPage';
 
-// Admin Pages
 import { AdminDashboardPage } from '../pages/admin/AdminDashboardPage';
 import { AdminTicketsPage } from '../pages/admin/AdminTicketsPage';
 import { AdminProductRequestsPage } from '../pages/admin/AdminProductRequestsPage';
@@ -19,15 +17,12 @@ import { AdminTechniciansPage } from '../pages/admin/AdminTechniciansPage';
 import { AdminClientsPage } from '../pages/admin/AdminClientsPage';
 import { AdminProductsPage } from '../pages/admin/AdminProductsPage';
 import { AdminTechnicalReportsPage } from '../pages/admin/AdminTechnicalReportsPage';
-import { AdminAdminsPage } from '../pages/admin/AdminAdminsPage';
 
-// Technician Pages
 import { TechnicianDashboardPage } from '../pages/technician/TechnicianDashboardPage';
 import { TechnicianOngoingWorksPage } from '../pages/technician/TechnicianOngoingWorksPage';
 import { TechRequestProductPage } from '../pages/technician/TechRequestProductPage';
 import { TechnicianHistoryOfWorkPage } from '../pages/technician/TechnicianHistoryOfWorkPage';
 
-// Super Admin Pages
 import { SuperAdminDashboardPage } from '../pages/super-admin/SuperAdminDashboardPage';
 import { SuperAdminTicketsPage } from '../pages/super-admin/SuperAdminTicketsPage';
 import { SuperAdminProductRequestsPage } from '../pages/super-admin/SuperAdminProductRequestsPage';
@@ -40,22 +35,14 @@ import { SuperAdminSettingsPage } from '../pages/super-admin/SuperAdminSettingsP
 
 export const AppRoutes: React.FC = () => {
   const { isAuthenticated, getDefaultDashboardPath } = useAuthStore();
+  const defaultPath = isAuthenticated ? getDefaultDashboardPath() : '/login';
 
   return (
     <Routes>
-      {/* Public Routes */}
-      <Route
-        path="/login"
-        element={isAuthenticated ? <Navigate to={getDefaultDashboardPath()} replace /> : <LoginPage />}
-      />
+      <Route path="/login" element={isAuthenticated ? <Navigate to={getDefaultDashboardPath()} replace /> : <LoginPage />} />
+      <Route path="/" element={<Navigate to={defaultPath} replace />} />
 
-      <Route
-        path="/"
-        element={<Navigate to={isAuthenticated ? getDefaultDashboardPath() : '/login'} replace />}
-      />
-
-      {/* Client Routes */}
-      <Route element={<ProtectedRoute allowedRoles={['ROLE_CLIENT', 'ROLE_ADMIN', 'ROLE_SUPER_ADMIN']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['ROLE_CLIENT']} />}>
         <Route path="/client" element={<DashboardLayout />}>
           <Route path="dashboard" element={<ClientDashboardPage />} />
           <Route path="my-products" element={<MyProductsPage />} />
@@ -65,8 +52,7 @@ export const AppRoutes: React.FC = () => {
         </Route>
       </Route>
 
-      {/* Admin Routes */}
-      <Route element={<ProtectedRoute allowedRoles={['ROLE_ADMIN', 'ROLE_SUPER_ADMIN']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['ROLE_ADMIN']} />}>
         <Route path="/admin" element={<DashboardLayout />}>
           <Route path="dashboard" element={<AdminDashboardPage />} />
           <Route path="tickets" element={<AdminTicketsPage />} />
@@ -75,13 +61,11 @@ export const AppRoutes: React.FC = () => {
           <Route path="clients" element={<AdminClientsPage />} />
           <Route path="products" element={<AdminProductsPage />} />
           <Route path="technical-reports" element={<AdminTechnicalReportsPage />} />
-          <Route path="admins" element={<AdminAdminsPage />} />
           <Route index element={<Navigate to="/admin/dashboard" replace />} />
         </Route>
       </Route>
 
-      {/* Technician Routes */}
-      <Route element={<ProtectedRoute allowedRoles={['ROLE_TECHNICIAN', 'ROLE_ADMIN', 'ROLE_SUPER_ADMIN']} />}>
+      <Route element={<ProtectedRoute allowedRoles={['ROLE_TECHNICIAN']} />}>
         <Route path="/technician" element={<DashboardLayout />}>
           <Route path="dashboard" element={<TechnicianDashboardPage />} />
           <Route path="ongoing-works" element={<TechnicianOngoingWorksPage />} />
@@ -91,7 +75,6 @@ export const AppRoutes: React.FC = () => {
         </Route>
       </Route>
 
-      {/* Super Admin Routes */}
       <Route element={<ProtectedRoute allowedRoles={['ROLE_SUPER_ADMIN']} />}>
         <Route path="/super-admin" element={<DashboardLayout />}>
           <Route path="dashboard" element={<SuperAdminDashboardPage />} />
@@ -107,7 +90,6 @@ export const AppRoutes: React.FC = () => {
         </Route>
       </Route>
 
-      {/* Fallback */}
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   );

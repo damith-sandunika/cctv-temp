@@ -34,5 +34,6 @@ lerna-debug.log*
 .DS_Store
 Thumbs.db
 
-# Maven
+# Maven & Runtime Local DB
 .mvn/wrapper/maven-wrapper.jar
+backend/data/

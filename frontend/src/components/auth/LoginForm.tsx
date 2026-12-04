@@ -3,108 +3,91 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuthStore } from '../../store/authStore';
+import { useAppDataStore } from '../../store/appDataStore';
 import { authService } from '../../services/authService';
 import type { UserRole } from '../../types/auth';
-import { LoginFormInputs, type RoleOption } from './form/LoginFormInputs';
-
-const ROLE_OPTIONS: RoleOption[] = [
-  { value: 'ROLE_CLIENT', label: 'Client', defaultUsername: 'client' },
-  { value: 'ROLE_TECHNICIAN', label: 'Technician', defaultUsername: 'technician' },
-  { value: 'ROLE_ADMIN', label: 'Admin', defaultUsername: 'admin' },
-  { value: 'ROLE_SUPER_ADMIN', label: 'Super Admin', defaultUsername: 'superadmin' },
-];
+import { LoginFormInputs } from './form/LoginFormInputs';
+import { RegisterFormInputs } from './form/RegisterFormInputs';
 
 export const LoginForm: React.FC = () => {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
-
-  const [password, setPassword] = useState('client123');
-  const [selectedRole, setSelectedRole] = useState<UserRole>('ROLE_CLIENT');
+  const { resetStoreData, syncWithBackend } = useAppDataStore();
+  const [mode, setMode] = useState<'LOGIN' | 'REGISTER'>('LOGIN');
+  const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const handleRoleChange = (newRole: UserRole) => {
-    setSelectedRole(newRole);
-    if (newRole === 'ROLE_CLIENT') setPassword('client123');
-    else if (newRole === 'ROLE_TECHNICIAN') setPassword('tech123');
-    else if (newRole === 'ROLE_ADMIN') setPassword('admin123');
-    else if (newRole === 'ROLE_SUPER_ADMIN') setPassword('superadmin123');
+  const navigateByRole = (role: UserRole) => {
+    const routes: Record<UserRole, string> = {
+      ROLE_SUPER_ADMIN: '/super-admin/dashboard',
+      ROLE_ADMIN: '/admin/dashboard',
+      ROLE_TECHNICIAN: '/technician/dashboard',
+      ROLE_CLIENT: '/client/dashboard',
+    };
+    navigate(routes[role] || '/client/dashboard', { replace: true });
   };
 
-  const navigateToRoleDashboard = (role: UserRole) => {
-    if (role === 'ROLE_SUPER_ADMIN') navigate('/super-admin/dashboard', { replace: true });
-    else if (role === 'ROLE_ADMIN') navigate('/admin/dashboard', { replace: true });
-    else if (role === 'ROLE_TECHNICIAN') navigate('/technician/dashboard', { replace: true });
-    else navigate('/client/dashboard', { replace: true });
-  };
-
-  const handleLogin = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!password.trim()) {
-      toast.error('Please enter your password');
-      return;
-    }
-
     setIsLoading(true);
-    const activeConfig = ROLE_OPTIONS.find((r) => r.value === selectedRole) || ROLE_OPTIONS[0];
-
     try {
-      const response = await authService.login({
-        username: activeConfig.defaultUsername,
-        password: password.trim(),
-      });
-      setAuth(response);
-      toast.success(`Welcome back, ${response.fullName || activeConfig.label}!`);
-      navigateToRoleDashboard(selectedRole);
-    } catch {
-      // Fallback mode for seamless local demo / offline review
-      const fallbackUser = {
-        token: 'demo-jwt-token-lumina-' + Date.now(),
-        type: 'Bearer',
-        id: 'usr_' + Date.now(),
-        username: activeConfig.defaultUsername,
-        email: `${activeConfig.defaultUsername}@lumina.com`,
-        fullName: `${activeConfig.label} User`,
-        roles: [selectedRole],
-      };
-      setAuth(fallbackUser);
-      toast.success(`Signed in as ${fallbackUser.fullName}`);
-      navigateToRoleDashboard(selectedRole);
+      if (mode === 'REGISTER') {
+        await authService.signup({ fullName: fullName.trim(), username: username.trim(), email: email.trim(), password });
+        toast.success('Client account created! Please sign in.');
+        setMode('LOGIN');
+        setPassword('');
+      } else {
+        const res = await authService.login({ username: username.trim(), password });
+        resetStoreData();
+        setAuth(res);
+        const primaryRole = res.roles[0] || 'ROLE_CLIENT';
+        await syncWithBackend(primaryRole);
+        toast.success(`Welcome back, ${res.fullName || res.username}!`);
+        navigateByRole(primaryRole);
+      }
+    } catch (err: unknown) {
+      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      toast.error(msg || (mode === 'LOGIN' ? 'Invalid username or password' : 'Registration failed'));
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="w-full max-w-[420px] bg-white rounded-[28px] p-8 sm:p-11 shadow-sm border border-slate-100 text-left">
-      <div className="text-center mb-8">
-        <h1 className="text-2xl sm:text-[28px] font-bold text-[#1e293b] tracking-tight">
-          Welcome Back
+    <div className="w-full max-w-[420px] bg-white rounded-[28px] p-8 sm:p-10 shadow-sm border border-slate-100 text-left">
+      <div className="text-center mb-6">
+        <h1 className="text-2xl font-bold text-[#1e293b] tracking-tight">
+          {mode === 'LOGIN' ? 'Welcome Back' : 'Client Registration'}
         </h1>
-        <p className="text-sm text-[#94a3b8] font-medium mt-1.5">
-          Login to access your account
+        <p className="text-xs text-[#94a3b8] font-medium mt-1">
+          {mode === 'LOGIN' ? 'Sign in with your assigned portal credentials' : 'Register a new customer portal account'}
         </p>
       </div>
-
-      <form onSubmit={handleLogin} className="space-y-5">
-        <LoginFormInputs
-          password={password}
-          onPasswordChange={setPassword}
-          selectedRole={selectedRole}
-          onRoleChange={handleRoleChange}
-          roleOptions={ROLE_OPTIONS}
-        />
-
-        <div className="pt-2">
-          <button
-            type="submit"
-            disabled={isLoading}
-            className="w-full py-3 px-6 rounded-xl bg-[#0066ff] hover:bg-[#0055d6] text-white font-medium text-sm flex items-center justify-center gap-2 shadow-sm transition-all active:scale-[0.99] cursor-pointer disabled:opacity-70"
-          >
-            <span>{isLoading ? 'Signing In...' : 'Login'}</span>
-            {!isLoading && <ArrowRight className="w-4 h-4 stroke-[2]" />}
-          </button>
-        </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {mode === 'LOGIN' ? (
+          <LoginFormInputs username={username} onUsernameChange={setUsername} password={password} onPasswordChange={setPassword} />
+        ) : (
+          <RegisterFormInputs fullName={fullName} onFullNameChange={setFullName} username={username} onUsernameChange={setUsername} email={email} onEmailChange={setEmail} password={password} onPasswordChange={setPassword} />
+        )}
+        <button type="submit" disabled={isLoading} className="w-full py-2.5 px-6 rounded-xl bg-[#0066ff] hover:bg-[#0055d6] text-white font-medium text-xs flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer disabled:opacity-70">
+          <span>{isLoading ? 'Please wait...' : mode === 'LOGIN' ? 'Sign In' : 'Create Client Account'}</span>
+          {!isLoading && <ArrowRight className="w-4 h-4" />}
+        </button>
       </form>
+      <div className="mt-5 text-center text-xs text-slate-500">
+        {mode === 'LOGIN' ? (
+          <button type="button" onClick={() => setMode('REGISTER')} className="text-blue-600 font-semibold hover:underline">
+            New customer? Create a Client account
+          </button>
+        ) : (
+          <button type="button" onClick={() => setMode('LOGIN')} className="text-blue-600 font-semibold hover:underline">
+            Already have an account? Sign In
+          </button>
+        )}
+      </div>
     </div>
   );
 };
