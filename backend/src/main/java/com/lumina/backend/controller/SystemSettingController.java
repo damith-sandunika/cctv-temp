@@ -16,7 +16,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/settings")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*", maxAge = 3600)
 @PreAuthorize("hasRole('SUPER_ADMIN')")
 public class SystemSettingController {
 

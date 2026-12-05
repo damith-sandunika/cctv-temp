@@ -2,6 +2,7 @@ package com.lumina.backend.controller;
 
 import com.lumina.backend.model.Product;
 import com.lumina.backend.repository.ProductRepository;
+import com.lumina.backend.util.CodeGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -13,7 +14,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/products")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class ProductController {
 
     private final ProductRepository productRepository;
@@ -27,7 +27,7 @@ public class ProductController {
     @PreAuthorize("hasRole('ADMIN') or hasRole('SUPER_ADMIN')")
     public ResponseEntity<Product> createProduct(@RequestBody Product product) {
         if (product.getSku() == null || product.getSku().isBlank()) {
-            product.setSku("SKU-" + (1000 + (long) (Math.random() * 9000)));
+            product.setSku(CodeGenerator.nextCode("SKU"));
         }
         product.setCreatedAt(LocalDateTime.now());
         product.setUpdatedAt(LocalDateTime.now());

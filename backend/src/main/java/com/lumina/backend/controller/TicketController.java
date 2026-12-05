@@ -2,9 +2,12 @@ package com.lumina.backend.controller;
 
 import com.lumina.backend.model.ServiceTicket;
 import com.lumina.backend.model.TicketStatus;
+import com.lumina.backend.repository.ClientRepository;
+import com.lumina.backend.repository.TechnicianRepository;
 import com.lumina.backend.repository.TicketRepository;
 import com.lumina.backend.security.services.AuthHelper;
 import com.lumina.backend.security.services.UserDetailsImpl;
+import com.lumina.backend.util.CodeGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +21,11 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/tickets")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class TicketController {
 
     private final TicketRepository ticketRepository;
+    private final TechnicianRepository technicianRepository;
+    private final ClientRepository clientRepository;
     private final AuthHelper authHelper;
 
     @GetMapping
@@ -43,7 +47,7 @@ public class TicketController {
     public ResponseEntity<ServiceTicket> createTicket(@RequestBody ServiceTicket ticket) {
         UserDetailsImpl user = authHelper.currentUser();
         if (ticket.getTicketNumber() == null || ticket.getTicketNumber().isBlank()) {
-            ticket.setTicketNumber("TKT-" + (10000 + (long) (Math.random() * 90000)));
+            ticket.setTicketNumber(CodeGenerator.nextCode("TKT"));
         }
         if (authHelper.isClient() && user != null) {
             ticket.setClientId(user.getId());
@@ -55,7 +59,9 @@ public class TicketController {
         }
         ticket.setCreatedAt(LocalDateTime.now());
         ticket.setUpdatedAt(LocalDateTime.now());
-        return ResponseEntity.ok(ticketRepository.save(ticket));
+        ServiceTicket saved = ticketRepository.save(ticket);
+        syncCounters();
+        return ResponseEntity.ok(saved);
     }
 
     @PutMapping("/{id}")
@@ -90,7 +96,9 @@ public class TicketController {
                 return ResponseEntity.status(HttpStatus.FORBIDDEN).<ServiceTicket>build();
             }
             existing.setUpdatedAt(LocalDateTime.now());
-            return ResponseEntity.ok(ticketRepository.save(existing));
+            ServiceTicket saved = ticketRepository.save(existing);
+            syncCounters();
+            return ResponseEntity.ok(saved);
         }).orElse(ResponseEntity.notFound().build());
     }
 
@@ -103,8 +111,44 @@ public class TicketController {
                     || (authHelper.isClient() && user != null && isOwnerClient(existing, user) && existing.getStatus() == TicketStatus.OPEN);
             if (!allowed) return ResponseEntity.status(HttpStatus.FORBIDDEN).<Void>build();
             ticketRepository.delete(existing);
+            syncCounters();
             return ResponseEntity.noContent().<Void>build();
         }).orElse(ResponseEntity.notFound().build());
+    }
+
+    private void syncCounters() {
+        List<ServiceTicket> all = ticketRepository.findAll();
+        technicianRepository.findAll().forEach(tech -> {
+            String techId = String.valueOf(tech.getId());
+            long active = all.stream()
+                    .filter(t -> isTechMatch(t, techId, tech.getUserId(), tech.getFullName()))
+                    .filter(t -> t.getStatus() == TicketStatus.OPEN || t.getStatus() == TicketStatus.IN_PROGRESS)
+                    .count();
+            long completed = all.stream()
+                    .filter(t -> isTechMatch(t, techId, tech.getUserId(), tech.getFullName()))
+                    .filter(t -> t.getStatus() == TicketStatus.RESOLVED || t.getStatus() == TicketStatus.CLOSED)
+                    .count();
+            tech.setActiveJobsCount((int) active);
+            tech.setCompletedJobsCount((int) completed);
+            technicianRepository.save(tech);
+        });
+        clientRepository.findAll().forEach(client -> {
+            String clientId = String.valueOf(client.getId());
+            long active = all.stream()
+                    .filter(t -> clientId.equals(t.getClientId())
+                            || (client.getUserId() != null && client.getUserId().equals(t.getClientId()))
+                            || client.getFullName().equalsIgnoreCase(t.getClientName()))
+                    .filter(t -> t.getStatus() == TicketStatus.OPEN || t.getStatus() == TicketStatus.IN_PROGRESS)
+                    .count();
+            client.setActiveTicketsCount((int) active);
+            clientRepository.save(client);
+        });
+    }
+
+    private boolean isTechMatch(ServiceTicket t, String techId, String userId, String fullName) {
+        return techId.equals(t.getAssignedTechnicianId())
+                || (userId != null && userId.equals(t.getAssignedTechnicianId()))
+                || (fullName != null && fullName.equalsIgnoreCase(t.getAssignedTechnicianName()));
     }
 
     private boolean isAssignedTech(ServiceTicket t, UserDetailsImpl user) {

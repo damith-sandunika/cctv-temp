@@ -49,8 +49,14 @@ export const LoginForm: React.FC = () => {
         navigateByRole(primaryRole);
       }
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
-      toast.error(msg || (mode === 'LOGIN' ? 'Invalid username or password' : 'Registration failed'));
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string };
+      const msg = axiosErr?.response?.data?.message;
+      const fallback = !axiosErr?.response
+        ? 'Backend server is not running yet (http://localhost:8080)'
+        : mode === 'LOGIN'
+          ? 'Invalid username or password'
+          : 'Registration failed';
+      toast.error(msg || fallback);
     } finally {
       setIsLoading(false);
     }

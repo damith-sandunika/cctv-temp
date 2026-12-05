@@ -10,6 +10,7 @@ import { createRequestSlice, type RequestSlice } from './slices/requestSlice';
 import { createAdminUserSlice, type AdminUserSlice } from './slices/adminUserSlice';
 import { createSystemSlice, type SystemSlice } from './slices/systemSlice';
 import { isLiveBackendSession, portalApi } from '../services/portalApi';
+import { notifyApiError } from '../utils/apiError';
 
 export type AppDataStore = TicketSlice &
   InventorySlice &
@@ -48,8 +49,9 @@ export const useAppDataStore = create<AppDataStore>()(
           const snapshot = await portalApi.fetchSnapshotForRole(role);
           const settings = role === 'ROLE_SUPER_ADMIN' ? await portalApi.getSettings() : get().systemSettings;
           set({ ...snapshot, systemSettings: settings, backendConnected: true, lastSyncedAt: new Date().toISOString() });
-        } catch {
+        } catch (err) {
           set({ backendConnected: false });
+          notifyApiError(err, 'Failed to sync data with backend server');
         } finally {
           set({ isSyncing: false });
         }

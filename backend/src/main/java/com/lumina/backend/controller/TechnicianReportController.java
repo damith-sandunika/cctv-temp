@@ -4,6 +4,7 @@ import com.lumina.backend.model.TechnicianReport;
 import com.lumina.backend.repository.TechnicianReportRepository;
 import com.lumina.backend.security.services.AuthHelper;
 import com.lumina.backend.security.services.UserDetailsImpl;
+import com.lumina.backend.util.CodeGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -16,7 +17,6 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/technical-reports")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class TechnicianReportController {
 
     private final TechnicianReportRepository reportRepository;
@@ -40,7 +40,7 @@ public class TechnicianReportController {
     public ResponseEntity<TechnicianReport> submitReport(@RequestBody TechnicianReport report) {
         UserDetailsImpl user = authHelper.currentUser();
         if (report.getReportNumber() == null || report.getReportNumber().isBlank()) {
-            report.setReportNumber("TR-" + (10000 + (long) (Math.random() * 90000)));
+            report.setReportNumber(CodeGenerator.nextCode("TR"));
         }
         if (authHelper.isTechnician() && user != null) {
             report.setTechnicianId(user.getId());

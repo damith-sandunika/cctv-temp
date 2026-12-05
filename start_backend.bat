@@ -8,8 +8,33 @@ echo   Java 17 + Spring Boot 3.4.3
 echo ============================================================
 echo.
 
-set JAVA_HOME=C:\Program Files\Java\jdk-17.0.12
-set PATH=%JAVA_HOME%\bin;%PATH%
+if defined JAVA_HOME if exist "%JAVA_HOME%\bin\java.exe" goto :java_ok
+if exist "C:\Program Files\Java\jdk-17\bin\java.exe" (
+    set "JAVA_HOME=C:\Program Files\Java\jdk-17"
+    goto :java_ok
+)
+if exist "C:\Program Files\Java\jdk-17.0.12\bin\java.exe" (
+    set "JAVA_HOME=C:\Program Files\Java\jdk-17.0.12"
+    goto :java_ok
+)
+for /d %%D in ("C:\Program Files\Java\jdk-17*") do (
+    if exist "%%~fD\bin\java.exe" (
+        set "JAVA_HOME=%%~fD"
+        goto :java_ok
+    )
+)
+where java >nul 2>&1
+if errorlevel 1 (
+    echo [ERROR] Java 17 JDK not found. Please install JDK 17 or set JAVA_HOME.
+    pause
+    exit /b 1
+)
+goto :java_ready
+
+:java_ok
+set "PATH=%JAVA_HOME%\bin;%PATH%"
+
+:java_ready
 
 echo Select Database Mode:
 echo   [1] PostgreSQL Database (Default - requires PostgreSQL running on port 5432)

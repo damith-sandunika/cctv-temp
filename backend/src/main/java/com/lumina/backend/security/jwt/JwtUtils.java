@@ -1,5 +1,7 @@
 package com.lumina.backend.security.jwt;
 
+import com.lumina.backend.model.SystemSetting;
+import com.lumina.backend.repository.SystemSettingRepository;
 import com.lumina.backend.security.services.UserDetailsImpl;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.Jwts;
@@ -7,6 +9,7 @@ import io.jsonwebtoken.MalformedJwtException;
 import io.jsonwebtoken.UnsupportedJwtException;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.security.SignatureException;
+import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,18 +24,33 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Component
+@RequiredArgsConstructor
 public class JwtUtils {
     private static final Logger logger = LoggerFactory.getLogger(JwtUtils.class);
+
+    private final SystemSettingRepository settingRepository;
 
     @Value("${lumina.app.jwtSecret}")
     private String jwtSecret;
 
     @Value("${lumina.app.jwtExpirationMs}")
-    private int jwtExpirationMs;
+    private long jwtExpirationMs;
 
     private SecretKey getSigningKey() {
         byte[] keyBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
         return Keys.hmacShaKeyFor(keyBytes);
+    }
+
+    private long resolveExpirationMs() {
+        try {
+            return settingRepository.findById(1L)
+                    .map(SystemSetting::getJwtExpiryHours)
+                    .filter(hours -> hours != null && hours > 0)
+                    .map(hours -> hours.longValue() * 3_600_000L)
+                    .orElse(jwtExpirationMs);
+        } catch (Exception ex) {
+            return jwtExpirationMs;
+        }
     }
 
     public String generateJwtToken(Authentication authentication) {
@@ -49,7 +67,7 @@ public class JwtUtils {
                 .claim("fullName", userPrincipal.getFullName())
                 .claim("roles", roles)
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + jwtExpirationMs))
+                .expiration(new Date(System.currentTimeMillis() + resolveExpirationMs()))
                 .signWith(getSigningKey())
                 .compact();
     }

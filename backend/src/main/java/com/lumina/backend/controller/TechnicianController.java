@@ -5,6 +5,7 @@ import com.lumina.backend.model.Technician;
 import com.lumina.backend.model.User;
 import com.lumina.backend.repository.TechnicianRepository;
 import com.lumina.backend.repository.UserRepository;
+import com.lumina.backend.util.CodeGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,7 +19,6 @@ import java.util.Set;
 @RestController
 @RequestMapping("/api/technicians")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*", maxAge = 3600)
 @PreAuthorize("hasRole('ADMIN') or hasRole('SUPER_ADMIN')")
 public class TechnicianController {
 
@@ -67,7 +67,7 @@ public class TechnicianController {
 
         Technician saved = technicianRepository.save(Technician.builder()
                 .userId(linkedUserId)
-                .employeeId("TECH-" + (100 + (long) (Math.random() * 900)))
+                .employeeId(CodeGenerator.nextCode("TECH"))
                 .fullName(fullName).email(email).phone(phone)
                 .specialization(specialization).nicNumber(nicNumber).status("AVAILABLE").build());
 

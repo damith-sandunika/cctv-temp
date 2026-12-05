@@ -7,6 +7,7 @@ import com.lumina.backend.repository.ClientRepository;
 import com.lumina.backend.repository.UserRepository;
 import com.lumina.backend.security.services.AuthHelper;
 import com.lumina.backend.security.services.UserDetailsImpl;
+import com.lumina.backend.util.CodeGenerator;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,7 +22,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/clients")
-@CrossOrigin(origins = "*", maxAge = 3600)
 public class ClientController {
 
     private final ClientRepository clientRepository;
@@ -90,7 +90,7 @@ public class ClientController {
         }
 
         ClientProfile saved = clientRepository.save(ClientProfile.builder()
-                .userId(linkedUserId).clientCode("CLI-" + (100 + (long) (Math.random() * 900)))
+                .userId(linkedUserId).clientCode(CodeGenerator.nextCode("CLI"))
                 .fullName(fullName).companyName(companyName.isEmpty() ? null : companyName)
                 .clientType(clientType).email(email).phone(phone).address(address)
                 .status("ACTIVE").registeredDate(LocalDate.now()).build());

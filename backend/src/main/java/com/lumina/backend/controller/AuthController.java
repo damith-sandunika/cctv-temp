@@ -11,6 +11,7 @@ import com.lumina.backend.repository.ClientRepository;
 import com.lumina.backend.repository.UserRepository;
 import com.lumina.backend.security.jwt.JwtUtils;
 import com.lumina.backend.security.services.UserDetailsImpl;
+import com.lumina.backend.util.CodeGenerator;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -28,7 +29,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
@@ -90,7 +90,7 @@ public class AuthController {
 
         clientRepository.save(ClientProfile.builder()
                 .userId(String.valueOf(savedUser.getId()))
-                .clientCode("CLI-" + (100 + (long) (Math.random() * 900)))
+                .clientCode(CodeGenerator.nextCode("CLI"))
                 .fullName(displayName)
                 .clientType("INDIVIDUAL")
                 .email(signUpRequest.getEmail().trim())
